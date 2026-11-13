@@ -1,1 +1,18 @@
       <h1 class="text-lg font-bold">LoginPage!</h1>            
+
+      
+      <form [formGroup]="form" (ngSubmit)="onSubmit($event)">
+            <label for="login">
+                  <strong>Логин пользователя:</strong>
+            </label>
+            <input id="login" type="text"  formControlName="login" />
+
+            
+            <label for="password">
+                  <strong>Пароль:</strong>
+            </label>
+            <input id="password" type="password"  formControlName="password" />
+
+            
+            <button type="submit" >Войти</button>
+      </form>

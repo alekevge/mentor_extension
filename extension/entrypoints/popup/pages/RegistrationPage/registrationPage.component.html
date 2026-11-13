@@ -5,13 +5,11 @@
 
 
       <form [formGroup]="form" (ngSubmit)="onSubmit($event)">
-            <label for="login">
+            <label for="username">
                   <strong>Логин нового пользователя:</strong>
             </label>
-            <input id="login" type="text"  formControlName="login" />
-
+            <input id="username" type="text"  formControlName="username" />
             
-
             <label for="password">
                   <strong>Пароль:</strong>
             </label>

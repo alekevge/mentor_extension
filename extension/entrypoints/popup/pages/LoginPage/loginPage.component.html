@@ -1,18 +1,53 @@
       <h1 class="text-lg font-bold">LoginPage!</h1>            
-
       
       <form [formGroup]="form" (ngSubmit)="onSubmit($event)">
-            <label for="login">
+            <label for="login" [class]="txt_class">
                   <strong>Логин пользователя:</strong>
             </label>
-            <input id="login" type="text"  formControlName="login" />
-
+                  
+            <InputComponent 
+                  #login
+                  placeholder=""  
+                  hide-validation-icon
+                  [id]="'login'" 
+                  [name]="'login'"
+                  [type]="'text'"  
+                  [style.color]="inputColor().login"
+                  formControlName="login"
+                  (valueChange)="resetError()"
+                  required/>
             
-            <label for="password">
+            <label for="password" [class]="txt_class">
                   <strong>Пароль:</strong>
             </label>
-            <input id="password" type="password"  formControlName="password" />
+  
+            <InputComponent placeholder="" 
+                  #password
+                  hide-validation-icon      
+           
+                  required 
+                  [id]="'password'"
+                  [style.color]="inputColor().password"
+                  (valueChange)="resetError()"
+                  type="password"
+                  [name]="'password'"
+                  formControlName="password"/>
 
-            
-            <button type="submit" >Войти</button>
+
+
+            <div class="msg_layout">
+                  @if (err_msg)
+                  {
+                        <strong>
+                              {{err_msg}}
+                        </strong>
+                  }
+            </div>
+
+
+            <Button type="submit" variant="plain"  
+                  [loadingState]="loadingState()"
+                  [customClasses]="btn_class"
+                  >
+            Войти</Button>
       </form>

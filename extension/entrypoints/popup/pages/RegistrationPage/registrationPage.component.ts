@@ -1,9 +1,22 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal, viewChild } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { PocketBaseService } from '../../services/auth.provider';
-import { NewUser } from '../../services/auth.interface';
+import { PocketBaseService } from '../../services/Auth/auth.provider';
+import { NewUser } from '../../services/Auth/auth.interface';
 import { LocalAuthStore } from 'pocketbase';
+import { Button, ButtonLoadingState, InputComponent } from '../../components/lib/components';
+import { CUSTOM_OUTLINE } from '../../components/lib/components/button/custom';
+import { TXT_CLASS } from '../../general/consts';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { nameValidator, usernameValidator } from '../../general/validators';
 
+type InputColor = 'black'|'red'; 
+
+interface FormColors {
+    username: InputColor,
+    password: InputColor,
+    name: InputColor,
+    surname: InputColor,
+}
 
 @Component({
     selector: 'registration-page',
@@ -11,31 +24,140 @@ import { LocalAuthStore } from 'pocketbase';
     host: { class: 'block p-4' },
     templateUrl: './registrationPage.component.html',
     styleUrls: ['./registrationPage.component.scss'],
-    imports: [ReactiveFormsModule]
+    imports: [ReactiveFormsModule, Button, InputComponent]
 })
 export class RegistrationPage { 
     private http = inject(PocketBaseService);
+    private destroyRef = inject(DestroyRef);
     storage = new LocalAuthStore()
+    protected btn_class: string = CUSTOM_OUTLINE;
+    protected txt_class: string = TXT_CLASS;
+    
+    err_msg: string|null = null
+
+    protected loadingState  = signal<ButtonLoadingState>({
+        loading: false,
+        loadingText: 'Регистрация',
+        disableOnLoading: true,
+      });
+
+    usernameInput = viewChild('username', { read: InputComponent })
+    passwordInput = viewChild('password', { read: InputComponent })
+    nameInput = viewChild('name', { read: InputComponent })
+    surnameInput = viewChild('surname', { read: InputComponent })
 
     form = new FormGroup({
-        'username': new FormControl("", {nonNullable: true, validators: Validators.required}),
+        'username': new FormControl("", {nonNullable: true, validators: [Validators.minLength(5), Validators.maxLength(12), usernameValidator]}),
         'password': new FormControl("", {nonNullable: true, validators: Validators.required}),
-        'name':     new FormControl("", {nonNullable: true, validators: Validators.required}),
-        'surname':  new FormControl("", {nonNullable: true, validators: Validators.required})
+        'name':     new FormControl("", {nonNullable: true, validators: [Validators.minLength(3), Validators.maxLength(15), nameValidator]}),
+        'surname':  new FormControl("", {nonNullable: true, validators: [Validators.minLength(3), Validators.maxLength(15), nameValidator]})
     })
 
+    protected inputColor = signal<FormColors>({username: "black", password: "black", name: 'black', surname: "black"})
+
+    constructor(){
+        this.form.valueChanges
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe(() => {
+                if (this.err_msg !== null) this.setMsg(null);
+            });
+    }
+
+
     async onSubmit(event: Event){
-        console.log("log", this.form.valid, this.form.value)
-        if (!this.form.valid) return;
-        
+        if (!this.form.valid) return this.checkFormError();
+
+        this.setLoading(true);
         const new_user: NewUser = this.form.getRawValue();
         
-        this.http.createUser(new_user).then((data)=>{
+        this.http.createUser(new_user)
+            .then((data)=>{
            
-            console.log("data",data);
+                    console.log("data",data);
              
-            debugger; }).catch((err)=>console.error(err))
+                debugger; 
+            })
+            .catch((err)=>{
+                console.error(err);
+                this.setMsg(err.response.message)
+            })
+            .finally(()=>this.setLoading(false))
         debugger
     }
 
+    setMsg(text:string|null){
+        this.err_msg = text;
+    }
+
+    setLoading(state:boolean){
+        this.loadingState.update((val)=>{ return {...val, loading: state}})
+    }
+    
+    resetError(){
+        this.setMsg(null);
+        this.inputColor.set({username: "black", password: "black", name: 'black', surname: "black"});
+    }
+
+    checkFormError(): void {
+        const fields = ['username', 'password', 'name', 'surname'] as const;
+        const labels = {    username: "Логин",
+                            password: "Пароль",
+                            name: "Имя",
+                            surname: "Фамилия",
+                        };
+        const inputs = {
+                    "username": this.usernameInput,
+                    "password": this.passwordInput,
+                    "name": this.nameInput,
+                    "surname": this.surnameInput,
+                }
+  
+
+        for (const fieldName of fields) {
+            const  field = this.form.controls[fieldName];
+            if (field.errors==null) continue;
+
+            this.inputColor.update((val) => {return {...val, [fieldName]: 'red'}})
+            inputs[fieldName]()!.focus();
+
+            if (fieldName == "password" && field.errors?.['required'])  {
+                this.setMsg('Введите пароль');
+                break;  
+            }
+
+            switch (Object.keys(field.errors)[0]) {
+                case 'required': this.setMsg('Введите '+ labels[fieldName].toLocaleLowerCase());
+                    break;
+
+                case 'minlength': 
+                        if (fieldName == 'username') {
+                            this.setMsg(labels[fieldName] + ': минимум 5 символа');
+                        }
+                        else {
+                            this.setMsg(labels[fieldName] + ': минимум 3 символа');
+                        }
+                    break;
+
+                case 'maxlength': 
+                        if (fieldName == 'username') {
+                            this.setMsg(labels[fieldName] + ': максимум 12 символов');
+                        }
+                        else {
+                            this.setMsg(labels[fieldName] + ': максимум 15 символов');
+                        }
+                    break;
+
+                case 'usernamePattern': this.setMsg(labels[fieldName] + ': только латиницы, цифры и _ (без пробелов)');
+                    break;
+
+                case 'namePattern': this.setMsg(labels[fieldName] + ': только кирилица, цифры и _ (без пробелов)');
+                    break;
+
+                default:
+                    console.error("Косяк валидации",Object.keys(field.errors)[0])
+                    break;
+            }
+            break;
+        }
+    }
 }  

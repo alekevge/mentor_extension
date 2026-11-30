@@ -1,3 +1,13 @@
 form{
     display: grid;
+    gap: 5px;
+}
+
+:host ::ng-deep InputComponent[hide-validation-icon] > div > div.absolute {
+  display: none !important;
+}
+
+.msg_layout{
+    height: 30px;
+    color: red;
 }

@@ -1,30 +1,99 @@
       <div class="header">
-            <h1 class="text-lg font-bold">Регистрация нового пользователя</h1>           
+            <h1 class="text-lg font-bold">Создать нового пользователя</h1>           
       </div>
  
 
 
       <form [formGroup]="form" (ngSubmit)="onSubmit($event)">
-            <label for="username">
-                  <strong>Логин нового пользователя:</strong>
-            </label>
-            <input id="username" type="text"  formControlName="username" />
+
+            <div>
+                  <label for="username" [class]="txt_class">
+                        <strong>Логин нового пользователя:</strong>
+                  </label>
+                   
+                  <InputComponent placeholder=""  
+                        #username
+                        hide-validation-icon
+                        [id]="'username'" 
+                        [name]="'username'"
+                        [type]="'text'"
+                        [style.color]="inputColor().username"  
+                        formControlName="username"
+                        (valueChange)="resetError()"
+                        required/>
+            </div>
             
-            <label for="password">
-                  <strong>Пароль:</strong>
-            </label>
-            <input id="password" type="password"  formControlName="password" />
 
-            <label for="name">
-                  <strong>Имя:</strong>
-            </label>
-            <input id="name" type="text"  formControlName="name" />
+            <div>
+                  <label for="password" [class]="txt_class">
+                        <strong>Пароль:</strong>
+                  </label>
+      
+                  
+                  <InputComponent placeholder=""  
+                        hide-validation-icon
+                        #password
+                        [id]="'password'" 
+                        [name]="'password'"
+                        [type]="'text'"
+                        [style.color]="inputColor().password"  
+                        formControlName="password"
+                        (valueChange)="resetError()"
+                        required/>
+            </div>
+            
+            
 
-            <label for="surname">
-                  <strong>Фамилия:</strong>
-            </label>
-            <input id="surname" type="text"  formControlName="surname" />
+            <div>
+                  <label for="name" [class]="txt_class">
+                        <strong>Имя:</strong>
+                  </label>
+            
+                        
+                  <InputComponent placeholder=""  
+                        hide-validation-icon
+                        #name
+                        [id]="'name'" 
+                        [name]="'name'"
+                        [type]="'text'"
+                        [style.color]="inputColor().name"  
+                        formControlName="name"
+                        (valueChange)="resetError()"
+                        required/>
+            </div>
 
+            
+            <div>
+                  <label for="surname" [class]="txt_class">
+                        <strong>Фамилия:</strong>
+                  </label>
+      
+                  
+                  <InputComponent placeholder=""  
+                        hide-validation-icon
+                        #surname
+                        [id]="'surname'" 
+                        [name]="'surname'"
+                        [type]="'text'"
+                        [style.color]="inputColor().surname"  
+                        formControlName="surname"
+                        (valueChange)="resetError()"
+                        required/>
+            </div>
 
-            <button type="submit" >Создать</button>
+            <div class="msg_layout">
+                  @if (err_msg)
+                  {
+                        <strong>
+                              {{err_msg}}
+                        </strong>
+                  }
+            </div>
+
+            <Button type="submit" variant="plain"  
+                    [loadingState]="loadingState()"
+                    [customClasses]="btn_class"
+                  >
+                  Создать</Button>
+
       </form>

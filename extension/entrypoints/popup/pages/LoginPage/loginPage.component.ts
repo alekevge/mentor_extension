@@ -12,7 +12,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 type InputColor = 'black'|'red'; 
 
 interface FormColors {
-    login: InputColor,
+    username: InputColor,
     password: InputColor
 }
 
@@ -32,17 +32,17 @@ export class LoginPage {
     protected btn_class: string = CUSTOM_OUTLINE;
     protected txt_class: string = "bg-gradient-to-r from-blue-600 via-purple-600 to-indigo-600 bg-clip-text text-transparent";
 
-    protected loginInput = viewChild<InputComponent>('login');
+    protected usernameInput = viewChild<InputComponent>('username');
     protected passwordInput = viewChild<InputComponent>('password');
 
     protected err_msg:string|null = null;
     protected form = new FormGroup({
-        'login': new FormControl("", {nonNullable: true, validators: [Validators.required, Validators.minLength(5), Validators.maxLength(12), usernameValidator]}),
-        'password': new FormControl("", {nonNullable: true, validators: [Validators.required]}),
+        'username': new FormControl("", {nonNullable: true, validators: [Validators.required, Validators.minLength(5), Validators.maxLength(12), usernameValidator]}),
+        'password': new FormControl("", {nonNullable: true, validators: [Validators.required, Validators.minLength(8)]}),
     })
 
 
-    protected inputColor = signal<FormColors>({login: "black", password: "black"})
+    protected inputColor = signal<FormColors>({username: "black", password: "black"})
 
     protected loadingState  = signal<ButtonLoadingState>({
         loading: false,
@@ -93,13 +93,13 @@ export class LoginPage {
     }
 
     checkFormError(): void {
-        const login = this.form.controls.login;
+        const username = this.form.controls.username;
         const password = this.form.controls.password;
 
-        if (login.errors!==null) {
-            this.inputColor.update((val)=>{return {...val, login:'red'}})
-            this.loginInput()!.focus();
-            switch (Object.keys(login.errors)[0]) {
+        if (username.errors!==null) {
+            this.inputColor.update((val)=>{return {...val, username:'red'}})
+            this.usernameInput()!.focus();
+            switch (Object.keys(username.errors)[0]) {
                 case 'required': this.setMsg('Введите логин');
                     break;
 
@@ -112,22 +112,33 @@ export class LoginPage {
                 case 'usernamePattern': this.setMsg('Логин: только латиница, цифры и _ (без пробелов)');
                     break;
                 default:
-                    console.error("Косяк валидации",Object.keys(login.errors)[0])
+                    console.error("Косяк валидации",Object.keys(username.errors)[0])
                     break;
             }
         }
         else {
-            if (password.errors?.['required'])  {
-                this.setMsg('Введите пароль');
+            if (password.errors !== null){
                 this.inputColor.update((val)=>{return {...val, password:'red'}});
                 this.passwordInput()!.focus();
+
+                switch (Object.keys(password.errors)[0]) {
+                    case 'required': this.setMsg('Введите пароль.');
+                        break;
+
+                    case 'minlength': this.setMsg('Пароль: минимум 8 символа.');
+                        break;
+
+                    default:
+                        console.error("Косяк валидации",Object.keys(password.errors)[0])
+                        break;
+                }
             }
         }
     }
     
     resetError(){
         this.setMsg(null);
-        this.inputColor.set({login: "black", password: "black"});
+        this.inputColor.set({username: "black", password: "black"});
     }
 
  }  

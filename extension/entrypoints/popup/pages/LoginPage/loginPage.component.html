@@ -1,19 +1,19 @@
       <h1 class="text-lg font-bold">LoginPage!</h1>            
       
       <form [formGroup]="form" (ngSubmit)="onSubmit($event)">
-            <label for="login" [class]="txt_class">
+            <label for="username" [class]="txt_class">
                   <strong>Логин пользователя:</strong>
             </label>
                   
             <InputComponent 
-                  #login
+                  #username
                   placeholder=""  
                   hide-validation-icon
-                  [id]="'login'" 
-                  [name]="'login'"
+                  [id]="'username'" 
+                  [name]="'username'"
                   [type]="'text'"  
-                  [style.color]="inputColor().login"
-                  formControlName="login"
+                  [style.color]="inputColor().username"
+                  formControlName="username"
                   (valueChange)="resetError()"
                   required/>
             

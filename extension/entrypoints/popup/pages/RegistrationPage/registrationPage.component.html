@@ -82,10 +82,10 @@
             </div>
 
             <div class="msg_layout">
-                  @if (err_msg)
+                  @if (err_msg() && !showDialog)
                   {
                         <strong>
-                              {{err_msg}}
+                              {{err_msg()}}
                         </strong>
                   }
             </div>
@@ -97,3 +97,21 @@
                   Создать</Button>
 
       </form>
+
+      <AlertDialog [isOpen]="showDialog">
+            <AlertDialogHeader>
+            <AlertDialogTitle>Пользователеть создан.</AlertDialogTitle>
+            <AlertDialogDescription>
+            {{ err_msg()||'Теперь можно авторизоваться.'}}
+            </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+                  <Button type="submit" variant="plain"  
+                        [loadingState]="loadingState()"
+                        [customClasses]="btn_class"
+                        (buttonClick)="Auth()"
+                        >
+                  Войти</Button>
+
+            </AlertDialogFooter>
+      </AlertDialog> 

@@ -11,3 +11,13 @@ form{
     height: 30px;
     color: red;
 }
+
+.alert_layout{
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;   
+  padding: 1rem;
+  z-index: 50;
+
+}

@@ -1,13 +1,14 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal, viewChild } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { PocketBaseService } from '../../services/Auth/auth.provider';
-import { NewUser } from '../../services/Auth/auth.interface';
-import { LocalAuthStore } from 'pocketbase';
-import { Button, ButtonLoadingState, InputComponent } from '../../components/lib/components';
+import { Auth, NewUser } from '../../services/Auth/auth.interface';
+import { AuthRecord, LocalAuthStore } from 'pocketbase';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertIcon, AlertTitle, Button, ButtonLoadingState, InputComponent } from '../../components/lib/components';
 import { CUSTOM_OUTLINE } from '../../components/lib/components/button/custom';
 import { TXT_CLASS } from '../../general/consts';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { nameValidator, usernameValidator } from '../../general/validators';
+import { Router } from '@angular/router';
 
 type InputColor = 'black'|'red'; 
 
@@ -21,19 +22,28 @@ interface FormColors {
 @Component({
     selector: 'registration-page',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    host: { class: 'block p-4' },
+    host: { style: 'position:relative' },
     templateUrl: './registrationPage.component.html',
     styleUrls: ['./registrationPage.component.scss'],
-    imports: [ReactiveFormsModule, Button, InputComponent]
+    imports: [ReactiveFormsModule, Button, InputComponent,
+            AlertDialog,
+            AlertDialogHeader,
+            AlertDialogFooter,
+            AlertDialogTitle,
+            AlertDialogDescription,
+            AlertDialogAction,
+            AlertDialogCancel
+     ]
 })
 export class RegistrationPage { 
     private http = inject(PocketBaseService);
     private destroyRef = inject(DestroyRef);
-    storage = new LocalAuthStore()
+    private router = inject(Router);
+    private storage = new LocalAuthStore();
     protected btn_class: string = CUSTOM_OUTLINE;
     protected txt_class: string = TXT_CLASS;
     
-    err_msg: string|null = null
+    err_msg = signal<string|null>(null)
 
     protected loadingState  = signal<ButtonLoadingState>({
         loading: false,
@@ -48,12 +58,14 @@ export class RegistrationPage {
 
     form = new FormGroup({
         'username': new FormControl("", {nonNullable: true, validators: [Validators.minLength(5), Validators.maxLength(12), usernameValidator]}),
-        'password': new FormControl("", {nonNullable: true, validators: Validators.required}),
+        'password': new FormControl("", {nonNullable: true, validators: [Validators.required, Validators.minLength(8)]}),
         'name':     new FormControl("", {nonNullable: true, validators: [Validators.minLength(3), Validators.maxLength(15), nameValidator]}),
         'surname':  new FormControl("", {nonNullable: true, validators: [Validators.minLength(3), Validators.maxLength(15), nameValidator]})
     })
 
     protected inputColor = signal<FormColors>({username: "black", password: "black", name: 'black', surname: "black"})
+    
+    showDialog = false;
 
     constructor(){
         this.form.valueChanges
@@ -71,26 +83,22 @@ export class RegistrationPage {
         const new_user: NewUser = this.form.getRawValue();
         
         this.http.createUser(new_user)
-            .then((data)=>{
-           
-                    console.log("data",data);
-             
-                debugger; 
+            .then((data)=>{           
+                this.toggleDialog(true);
             })
             .catch((err)=>{
                 console.error(err);
-                this.setMsg(err.response.message)
+                this.setMsg(err.response.message || err.cause.message);
             })
             .finally(()=>this.setLoading(false))
-        debugger
     }
 
     setMsg(text:string|null){
-        this.err_msg = text;
+        this.err_msg.set(text);
     }
 
     setLoading(state:boolean){
-        this.loadingState.update((val)=>{ return {...val, loading: state}})
+        this.loadingState.update((val)=>{ return {...val, loading: state}});
     }
     
     resetError(){
@@ -117,13 +125,8 @@ export class RegistrationPage {
             const  field = this.form.controls[fieldName];
             if (field.errors==null) continue;
 
-            this.inputColor.update((val) => {return {...val, [fieldName]: 'red'}})
+            this.inputColor.update((val) => {return {...val, [fieldName]: 'red'}});
             inputs[fieldName]()!.focus();
-
-            if (fieldName == "password" && field.errors?.['required'])  {
-                this.setMsg('Введите пароль');
-                break;  
-            }
 
             switch (Object.keys(field.errors)[0]) {
                 case 'required': this.setMsg('Введите '+ labels[fieldName].toLocaleLowerCase());
@@ -133,7 +136,9 @@ export class RegistrationPage {
                         if (fieldName == 'username') {
                             this.setMsg(labels[fieldName] + ': минимум 5 символа');
                         }
-                        else {
+                        else if (fieldName == 'password') {
+                            this.setMsg(labels[fieldName] + ': минимум 8 символа');
+                        } else {
                             this.setMsg(labels[fieldName] + ': минимум 3 символа');
                         }
                     break;
@@ -150,7 +155,7 @@ export class RegistrationPage {
                 case 'usernamePattern': this.setMsg(labels[fieldName] + ': только латиницы, цифры и _ (без пробелов)');
                     break;
 
-                case 'namePattern': this.setMsg(labels[fieldName] + ': только кирилица, цифры и _ (без пробелов)');
+                case 'namePattern': this.setMsg(labels[fieldName] + ': только кирилица и _ (без пробелов)');
                     break;
 
                 default:
@@ -159,5 +164,34 @@ export class RegistrationPage {
             }
             break;
         }
+    }
+
+    toggleDialog(state:boolean){
+        this.showDialog = state;
+    }
+
+    Auth(){
+        const auth_data: Auth = this.form.getRawValue();
+    
+        this.setLoading(true);
+        this.http.login(auth_data).then((data)=>{
+                this.saveAuthData(data);
+                this.goToUserPage();
+            })
+            .catch((err)=>{
+                console.error(err); 
+                this.setMsg(err.response.message || err.cause.message)
+            })
+            .finally(()=>{
+                this.setLoading(false)
+            })
+    }
+
+    goToUserPage(): void {
+        this.router.navigate(['/user'])
+    }
+    
+    saveAuthData({token, record} : {token:string, record: AuthRecord}): void{
+        this.storage.save(token,record)
     }
 }  

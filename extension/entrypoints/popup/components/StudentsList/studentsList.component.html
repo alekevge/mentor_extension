@@ -1,0 +1,8 @@
+      <h1 class="text-lg font-bold">List</h1>            
+      
+      @for ( student of students_list(); track student.id) {
+      <li>{{ student.name }} - {{ student.surname }} - {{ student.username }}</li>
+      } 
+      @empty {
+      <li>There are no items.</li>
+      }

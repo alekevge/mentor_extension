@@ -3,7 +3,7 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { PocketBaseService } from '../../services/Auth/auth.provider';
 import { Auth, NewUser } from '../../services/Auth/auth.interface';
 import { AuthRecord, LocalAuthStore } from 'pocketbase';
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertIcon, AlertTitle, Button, ButtonLoadingState, InputComponent } from '../../components/lib/components';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, Button, ButtonLoadingState, InputComponent } from '../../components/lib/components';
 import { CUSTOM_OUTLINE } from '../../components/lib/components/button/custom';
 import { TXT_CLASS } from '../../general/consts';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';

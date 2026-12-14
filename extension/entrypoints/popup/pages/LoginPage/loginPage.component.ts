@@ -81,7 +81,7 @@ export class LoginPage {
     }
 
     goToUserPage(): void {
-        this.router.navigate(['/user'])
+        window.location.reload();
     }
 
     setMsg(text:string|null){

@@ -8,7 +8,7 @@ export interface User{
 type Mentor = string|null;
 
 export interface Auth{
-    login: string;
+    username: string;
     password: string;
 }
 

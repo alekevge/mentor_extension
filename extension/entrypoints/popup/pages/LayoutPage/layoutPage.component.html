@@ -1,21 +1,6 @@
-      <div class="header">
-            <h1 class="text-lg font-bold">layoutPage!</h1>
-      </div>
 
-
-      <nav class="nav">
-            <button class="nav_btn">
-                  <a routerLink="/login" routerLinkActive="active">Войти</a>
-            </button>
-
-            <button class="nav_btn">   
-                  <a routerLink="/registration" routerLinkActive="active">Создать пользователя</a>
-            </button>
-            <button class="nav_btn">
-                  <a routerLink="/test" routerLinkActive="active">test</a>
-            </button>
-      </nav> 
-            <button class="fullscreen">
+      @if (!fullScreenService.isFullScreen()){
+            <button class="btn fullscreen" (click)="fullscreenOn()">
                   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20"
                               fill="none" stroke="currentColor" stroke-width="3"
                               stroke-linecap="round" stroke-linejoin="round">
@@ -25,6 +10,16 @@
                         <path d="M21 15v6h-6" />
                   </svg>
             </button>
+      }
+      <tabs  
+            [labels]="tabLabels"
+            [values]="tabValues"
+            (tabSelected)="selectTab($event)">
+
+      </tabs>
+
+
+
       <div class="layout">
            
 

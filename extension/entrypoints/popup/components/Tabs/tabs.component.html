@@ -1,0 +1,11 @@
+<div class="layout">
+
+      @for ( label of labels(); track label; let i = $index) {
+
+
+        <button class="btn" (click)="selectTab(i)" >   
+          {{ label }}
+        </button>
+  
+      } 
+</div>

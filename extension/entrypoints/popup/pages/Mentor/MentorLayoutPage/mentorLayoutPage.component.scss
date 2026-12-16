@@ -1,9 +1,10 @@
-.nav{
-    display: grid;
-    gap: 4px;
-    grid-auto-flow: column;
-}
 
 .header{
     text-align: center;
+}
+
+.fullscreen{
+    position: absolute;
+    right: 10px;
+    top: 15px;
 }

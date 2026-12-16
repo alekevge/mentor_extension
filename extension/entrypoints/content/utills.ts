@@ -1,4 +1,4 @@
-export function waitFor<T extends Element>(selector: string, root: ParentNode = document): Promise<T> {
+export function waitFor<T extends HTMLElement>(selector: string, root: ParentNode = document): Promise<T> {
   return new Promise((resolve) => {
     const existing = root.querySelector<T>(selector);
     if (existing) {

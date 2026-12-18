@@ -11,6 +11,11 @@ export class Receiver{
     private readonly handlers = new Map<MsgType, Handler>();
 
     constructor(){   
+        browser.runtime.onMessage.addListener(({type, payload}:Msg, sender, sendResponse) => {
+            this.handlers.get(type)!
+                (payload).then((payload))
+  
+        });
     }
 
     on(key: MsgType, handler: Handler): this {

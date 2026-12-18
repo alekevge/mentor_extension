@@ -1,0 +1,1 @@
+export type MsgType = 'create-update-task'

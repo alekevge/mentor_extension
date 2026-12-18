@@ -2,6 +2,7 @@ import { KomApi } from "./api";
 import { Variant } from "./type";
 import { waitFor } from "./utills";
 import './task_bttn.css';
+import { Messenger } from "./messenger";
 
 export function customizeTable(){
     const komApi = new KomApi();
@@ -20,10 +21,12 @@ class  Customizer{
     variants: Variant[]
     table: HTMLElement;
     observer: MutationObserver;
+    messenger: Messenger;
 
     constructor(data:Variant[], table: HTMLElement){
         this.variants = data;
         this.table = table;
+        this.messenger = new Messenger();
         
         this.table.addEventListener("click", () => {this.update()});
         this.observer = new MutationObserver(() => {this.update()});
@@ -65,7 +68,7 @@ class  Customizer{
     }
 
     saveTask(event: Event, variant:Variant){
-        event.stopPropagation()
-        debugger
+        event.stopPropagation();
+        this.messenger.send("create-update-task", variant)
     }
 }

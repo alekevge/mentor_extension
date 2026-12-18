@@ -1,7 +1,8 @@
 import { Injectable } from '@angular/core';
 import PocketBase, { RecordAuthResponse, RecordModel } from 'pocketbase';
 import { Auth, NewUser } from './auth.interface';
-import { POCKET_BASE_URL } from '../../general/consts';
+import { POCKET_BASE_URL } from '../../../general/consts';
+
 
 @Injectable({ providedIn: 'root' })
 export class PocketBaseService {
@@ -23,6 +24,6 @@ export class PocketBaseService {
   }
 
   get client(): PocketBase {
-  return this.pb;
-}
+    return this.pb;
+  }
 }

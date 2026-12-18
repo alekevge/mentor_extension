@@ -13,3 +13,8 @@ export interface Variant{
     updatedAt: string,
     user_id: string
 }
+
+export interface Task{
+    description: string;
+    kim: number;
+}

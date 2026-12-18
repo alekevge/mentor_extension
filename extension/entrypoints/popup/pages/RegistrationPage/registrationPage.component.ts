@@ -192,6 +192,7 @@ export class RegistrationPage {
     }
     
     saveAuthData({token, record} : {token:string, record: AuthRecord}): void{
-        this.storage.save(token,record)
+        this.storage.save(token,record);
+        browser.storage.local.set({"pocketbase_auth": JSON.stringify({token: token, record:record})})
     }
 }  

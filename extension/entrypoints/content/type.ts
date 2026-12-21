@@ -17,4 +17,5 @@ export interface Variant{
 export interface Task{
     description: string;
     kim: number;
+    comment: string;
 }

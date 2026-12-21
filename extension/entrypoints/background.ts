@@ -8,6 +8,6 @@ export default defineBackground(() => {
   const receiver = new Receiver();
   const translator = new Translator();
 
-  receiver.on("create-update-task", () => translator.createUpdateTask())
+  receiver.on("create-update-task", (payload) => translator.createUpdateTask(payload))
 
 });

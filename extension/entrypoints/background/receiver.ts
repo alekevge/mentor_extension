@@ -1,3 +1,4 @@
+import { getErrorMsg } from "../general/func";
 import { MsgType } from "../general/type";
 
 type Handler = (payload: any) => Promise<any>
@@ -12,9 +13,19 @@ export class Receiver{
 
     constructor(){   
         browser.runtime.onMessage.addListener(({type, payload}:Msg, sender, sendResponse) => {
-            this.handlers.get(type)!
-                (payload).then((payload))
-  
+            const func = this.handlers.get(type);
+
+            if (!func) {
+                sendResponse({error:"Нет обработчика"+type})
+            }
+            else {
+                func(payload).then((payload)=>{ sendResponse(payload)})
+                             .catch((err)=>{
+                                const errorMsg = getErrorMsg(err);
+                                sendResponse({error:  "Ошибка "+type+": "+ errorMsg  })
+                            })
+            }
+            return true;  
         });
     }
 

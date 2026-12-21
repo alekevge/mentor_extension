@@ -4,11 +4,11 @@ export class Messenger{
     constructor(){
     }
 
-    async send( type: MsgType, data: any) {
-        return await browser.runtime.sendMessage({
+    send( type: MsgType, data: any) {
+        return browser.runtime.sendMessage({
             type: type,
             payload: data,
-        }) 
+        })
     }
 
 }

@@ -22,6 +22,7 @@ class  Customizer{
     table: HTMLElement;
     observer: MutationObserver;
     messenger: Messenger;
+    buttonsMap: Map<number, HTMLButtonElement> = new Map();
 
     constructor(data:Variant[], table: HTMLElement){
         this.variants = data;
@@ -56,6 +57,7 @@ class  Customizer{
             const button = this.addButton();
             button.addEventListener('click', (ev)=>{ this.saveTask(ev, variant) })
             el.parentNode?.appendChild(button);
+            this.buttonsMap.set(kim, button);
             el.parentElement!.style.position ="relative"
         }
     }
@@ -69,6 +71,30 @@ class  Customizer{
 
     saveTask(event: Event, variant:Variant){
         event.stopPropagation();
+        this.toggleButton(variant.kim, true)
         this.messenger.send("create-update-task", variant)
+                      .then((data) => { this.responseHandler(data); })
+                      .catch((err) => { console.error("create-update-task",err); })
+                      .finally(() =>  { this.toggleButton(variant.kim, false); })
+    }
+
+    toggleButton(kim:number, state:boolean){
+        const btn = this.buttonsMap.get(kim);
+        if (!btn) return;
+
+        if (state) {
+            btn?.classList.add("is-loading");
+        } else {
+            btn?.classList.remove("is-loading");
+        }
+        btn.disabled = state;
+    }
+
+    responseHandler(response:any){
+       if  (response['error'])
+        alert (response['error'])
+       else {
+         alert(`Задание создано ${response['kim']}`)
+       }
     }
 }

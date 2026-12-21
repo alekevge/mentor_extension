@@ -48,3 +48,39 @@
     outline: 2px solid #a78bfa;
     outline-offset: 2px;
 }
+
+/* состояние загрузки: текст скрыт, вместо него спиннер */
+.variantList .task-btn.is-loading {
+    color: transparent;
+    pointer-events: none;
+    cursor: progress;
+}
+
+/* перекрываем hover, пока идёт запрос */
+.variantList .task-btn.is-loading:hover {
+    color: transparent;
+    border-color: #d8b4fe;
+    background-color: #ffffff;
+    box-shadow: none;
+}
+
+.variantList .task-btn.is-loading::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 14px;
+    height: 14px;
+    margin: -7px 0 0 -7px;   /* центрирование при absolute */
+    box-sizing: border-box;
+    border: 2px solid #e9d5ff;   /* светлый круг */
+    border-top-color: #9333ea;   /* активный сектор — ваш purple-600 */
+    border-radius: 50%;
+    animation: task-btn-spin 0.7s linear infinite;
+}
+
+@keyframes task-btn-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}

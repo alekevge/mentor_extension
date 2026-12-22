@@ -4,12 +4,10 @@ import { PocketBaseService } from '../../../services/Auth/auth.provider';
 import { StudentsList } from '../../../components/StudentsList/studentsList.component';
 
 
-
-
 @Component({
     selector: 'mentor-page',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    host: { class: 'block p-4' },
+    host: { class: 'block' },
     templateUrl: './mentorPage.component.html',
     styleUrls: ['./mentorPage.component.scss'],
     imports: [ReactiveFormsModule, StudentsList]

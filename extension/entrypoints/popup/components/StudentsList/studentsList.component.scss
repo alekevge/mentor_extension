@@ -1,0 +1,27 @@
+:host ::ng-deep InputComponent[hide-validation-icon] > div > div.absolute {
+  display: none !important;
+}
+
+.group_list{
+    padding: 3px 0px;
+    gap: 4px;
+    display: flex;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+}
+
+
+
+@theme {
+  --color-background: #ffffff;
+  --color-foreground: #111827;
+  --color-primary: #7c3aed;
+  --color-primary-foreground: #ffffff;
+  --color-secondary: #f3f4f6;
+  --color-secondary-foreground: #111827;
+  --color-destructive: #dc2626;
+  --color-destructive-foreground: #ffffff;
+  --color-ring: #a78bfa;
+  --color-border: #e5e7eb;
+  --color-input: #e5e7eb;
+}

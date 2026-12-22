@@ -1,7 +1,110 @@
 
-      @for ( student of students_list(); track student.id) {
+<div class="group_list">
+      @for (group of studentsGroups(); track group.id) {
+      <Button
+            type="button"
+            variant="plain"
+            [loadingState]="loadingState()"
+            [customClasses]="btn_class"
+            (buttonClick)="selectGroup(group.id)"
+            >
+            {{group.name}}
+      </Button>
+}
+      <Button
+            type="button"
+            variant="plain"
+            [loadingState]="loadingState()"
+            [customClasses]="btn_class"
+            (buttonClick)="selectGroup('')"
+            >
+            Без группы
+      </Button>
+
+
+                  <Button
+            type="button"
+            variant="plain"
+            [loadingState]="loadingState()"
+            [customClasses]="btn_class"
+            (buttonClick)="dialogService.open('group-dialog')"
+            >
+            + 
+      </Button>
+</div>
+<div>
+      @for ( student of filtredStudents(); track student.id) {
       <li>{{ student.name }} - {{ student.surname }} - {{ student.username }}</li>
       } 
       @empty {
       <li>There are no items.</li>
       }
+
+</div>
+
+<DialogRoot
+  dialogId="group-dialog"
+  overlayClassName="bg-transparent backdrop-blur-sm"
+>
+
+<DialogContent dialogId="group-dialog"
+>
+      <DialogHeader>
+            <DialogTitle>Новая группа</DialogTitle>
+             <Button
+            type="button"
+            variant="plain"
+            [customClasses]="btn_class"
+            (buttonClick)="dialogService.close('group-dialog')"
+            >
+            X
+            </Button>
+      </DialogHeader>
+<!--       <DialogClose
+            dialogId="group-dialog"
+            ariaLabel="Закрыть"
+            className="cursor-pointer right-4 top-4 h-7 w-7 text-purple-500 hover:text-purple-700 opacity-100"
+      >
+        X
+      </DialogClose> -->
+     
+      <form [formGroup]="form" (ngSubmit)="createGroup()">
+            <div>
+            <label for="groupname" class="mb-1 block">
+            <strong [class]="txt_class">Название группы:</strong>
+            </label>
+
+            <InputComponent
+            #groupname
+            placeholder=""
+            hide-validation-icon
+            [id]="'groupname'"
+            [name]="'groupname'"
+            [type]="'text'"
+            formControlName="groupname"
+            required/>
+            </div>
+      </form>
+
+      <div class="flex justify-end gap-2">
+            <Button
+            type="button"
+            variant="plain"
+            [customClasses]="btn_class"
+            (buttonClick)="dialogService.close('group-dialog')"
+            >
+            Отмена
+            </Button>
+
+            <Button
+                  type="button"
+                  variant="plain"
+                  [loadingState]="loadingState()"
+                  [customClasses]="btn_class"
+                  (buttonClick)="createGroup()"
+                  >
+                  Создать
+            </Button>
+      </div>
+  </DialogContent>
+</DialogRoot>

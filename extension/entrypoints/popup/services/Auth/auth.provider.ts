@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import PocketBase, { RecordAuthResponse, RecordModel } from 'pocketbase';
-import { Auth, NewUser } from './auth.interface';
+import { Auth, NewUser, StudentGroup } from './auth.interface';
 import { POCKET_BASE_URL } from '../../../general/consts';
 
 
@@ -9,6 +9,10 @@ export class PocketBaseService {
    pb = new PocketBase(POCKET_BASE_URL);
 
   user = null
+
+  get client(): PocketBase {
+    return this.pb;
+  }
 
   async login({username, password}: Auth): Promise<RecordAuthResponse<RecordModel>> {
     return this.pb.collection('users').authWithPassword(username, password);
@@ -23,7 +27,11 @@ export class PocketBaseService {
     return this.pb.collection('users').create({ ...user, passwordConfirm: user.password});
   }
 
-  get client(): PocketBase {
-    return this.pb;
+  async createStudentGroup(groupName: string){
+    return this.pb.collection('Students_Group').create({name: groupName})
+  }
+
+  async getStudentGroups(){
+    return this.pb.collection('Students_Group').getFullList();
   }
 }

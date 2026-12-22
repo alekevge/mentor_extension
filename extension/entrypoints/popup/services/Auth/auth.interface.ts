@@ -2,7 +2,8 @@ export interface User{
     name: string;
     surname: string;
     isMentor: boolean;
-    mentor: Mentor
+    mentor: Mentor;
+    group: string;
 } 
 
 type Mentor = string|null;
@@ -17,4 +18,13 @@ export interface NewUser{
     surname: string;
     username: string;
     password: string;
+}
+
+export interface StudentGroup{
+    id: string;
+    name: string;
+}
+
+export interface StudentGroupRequest{
+    name: string;
 }

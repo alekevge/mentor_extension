@@ -47,6 +47,14 @@ export interface DataTableColumn<T = any> {
   cellRenderer?: (value: any, row: T, column: DataTableColumn<T>) => string;
   filterOptions?: any[];
   multiSelectFilter?: boolean;
+  actions?: DataTableAction<T>[];
+}
+
+export interface DataTableAction<T = any> {
+  label: string;
+  title?: string;
+  class?: string;
+  handler: (row: T) => void;
 }
 
 export interface DataTableSort {
@@ -796,7 +804,18 @@ function cn(...inputs: any[]) {
 
                       <!-- Display mode -->
                       <div *ngIf="!isEditing(i, column.key)" class="truncate">
-                        {{ renderCellValue(row, column) }}
+                        <div *ngIf="column.actions?.length; else cellContent" class="flex items-center justify-center gap-1">
+                          <button
+                            *ngFor="let action of column.actions"
+                            type="button"
+                            [title]="action.title || action.label"
+                            [class]="action.class || 'px-2 py-1 text-xs rounded border border-gray-300 hover:bg-gray-100'"
+                            (click)="action.handler(row); $event.stopPropagation()"
+                            (dblclick)="$event.stopPropagation()">
+                            {{ action.label }}
+                          </button>
+                        </div>
+                        <ng-template #cellContent>{{ renderCellValue(row, column) }}</ng-template>
                       </div>
                     </td>
 
@@ -869,7 +888,18 @@ function cn(...inputs: any[]) {
                         (dblclick)="startEdit(visibleStartIndex() + i, column.key)"
                       >
                         <div class="truncate w-full">
-                          {{ renderCellValue(row, column) }}
+                          <div *ngIf="column.actions?.length; else cellContent" class="flex items-center justify-center gap-1">
+                            <button
+                              *ngFor="let action of column.actions"
+                              type="button"
+                              [title]="action.title || action.label"
+                              [class]="action.class || 'px-2 py-1 text-xs rounded border border-gray-300 hover:bg-gray-100'"
+                              (click)="action.handler(row); $event.stopPropagation()"
+                              (dblclick)="$event.stopPropagation()">
+                              {{ action.label }}
+                            </button>
+                          </div>
+                          <ng-template #cellContent>{{ renderCellValue(row, column) }}</ng-template>
                         </div>
                       </div>
 
@@ -951,7 +981,18 @@ function cn(...inputs: any[]) {
 
                   <!-- Display mode -->
                   <div *ngIf="!isEditing(i, column.key)" class="truncate">
-                    {{ renderCellValue(row, column) }}
+                    <div *ngIf="column.actions?.length; else cellContent" class="flex items-center justify-center gap-1">
+                      <button
+                        *ngFor="let action of column.actions"
+                        type="button"
+                        [title]="action.title || action.label"
+                        [class]="action.class || 'px-2 py-1 text-xs rounded border border-gray-300 hover:bg-gray-100'"
+                        (click)="action.handler(row); $event.stopPropagation()"
+                        (dblclick)="$event.stopPropagation()">
+                        {{ action.label }}
+                      </button>
+                    </div>
+                    <ng-template #cellContent>{{ renderCellValue(row, column) }}</ng-template>
                   </div>
                 </td>
 

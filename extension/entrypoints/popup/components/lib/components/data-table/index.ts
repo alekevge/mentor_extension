@@ -266,6 +266,9 @@ function cn(...inputs: any[]) {
             </span>
           </button>
 
+            <!-- Custom toolbar content (selects, buttons, etc.) -->
+            <ng-content select="[table-toolbar]"></ng-content>
+            
           <!-- Export -->
           <div *ngIf="config().exportable" class="relative inline-block export-dropdown">
             <button

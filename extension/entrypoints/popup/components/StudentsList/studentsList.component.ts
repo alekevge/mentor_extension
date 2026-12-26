@@ -2,7 +2,9 @@ import { ReactiveFormsModule, FormControl, FormGroup, Validators } from '@angula
 // ...
 import {
   DialogRoot, DialogContent, DialogTrigger, DialogHeader, DialogTitle,
-  DialogFooter, DialogClose, InputComponent, Button, ButtonLoadingState, DialogService
+  DialogFooter, DialogClose, InputComponent, Button, ButtonLoadingState, DialogService,
+  DataTable,
+  DataTableColumn
 } from '../../components/lib/components';
 import { PocketBaseService } from '../../services/Auth/auth.provider';
 import { ChangeDetectionStrategy, Component, computed, inject, Signal, signal } from '@angular/core';
@@ -26,6 +28,7 @@ import { StudentGroup, User } from '../../services/Auth/auth.interface';
     DialogTitle,
     DialogFooter,
     DialogClose,
+    DataTable
   ],
 })
 export class StudentsList {
@@ -48,6 +51,7 @@ export class StudentsList {
   { 
     return this.students().filter((user)=>{return this.selectedGroup() == user.group}) 
   });
+  protected selectedRows :User[] = []
 
   protected loadingState = signal<ButtonLoadingState>({
     loading: false,
@@ -55,6 +59,45 @@ export class StudentsList {
     disableOnLoading: true,
   });
 
+
+  columns = signal<DataTableColumn<User>[]>([
+    {
+      key: 'name',
+      label: 'Имя',
+      type: 'string',
+      sortable: true,
+      width: '80px',
+    },
+  
+     {
+      key: 'surname',
+      label: 'Фамилия',
+      type: 'string',
+      sortable: true,
+      width: '80px',
+    },
+   {
+    key: 'actions',
+    label: 'Профиль',
+    type: 'string',
+    width: '90px',
+    sortable: false,
+    filterable: false,
+    searchable: false,
+    actions: [
+      {label:'👁',
+        title: 'Просмотр',
+        class: "",
+        handler(row) {
+          console.log("row", row)
+        },
+        }
+    ],
+  },
+  
+  
+  
+  ])
   constructor(){
     this.loadStudentGroups();
     this.loadStudents();
@@ -101,5 +144,13 @@ export class StudentsList {
 
   selectGroup(group_id){
     this.selectedGroup.set(group_id)
+  }
+
+  moveToGroup(event){
+    debugger
+  }
+  select (event){
+    this.selectedRows = event
+    debugger
   }
 }

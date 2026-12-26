@@ -32,15 +32,57 @@
             + 
       </Button>
 </div>
-<div>
-      @for ( student of filtredStudents(); track student.id) {
-      <li>{{ student.name }} - {{ student.surname }} - {{ student.username }}</li>
-      } 
-      @empty {
-      <li>There are no items.</li>
-      }
 
+<DataTable
+      [data]="filtredStudents()"
+      [columns]="columns()"
+      [configInput]="{
+      sortable: true,
+      filterable: false,
+      searchable: true,
+      paginated: true,
+      selectable: true,
+      editable: true,
+      resizable: true,
+      reorderable: true,
+      exportable: true,
+      multiSort: true,
+      grouping: false,
+      pinColumns: false,
+      customRenderers: true,
+      advancedFiltering: false,
+      virtualScrolling: false,
+      showToolbar: true,
+      bordered:true,
+      editable: false,
+      }"
+      [initialPageSize]="10"
+      (selectionChange) = "select($event)"
+
+>
+
+<div table-toolbar class="flex flex-wrap items-center gap-2">
+<select
+      class="px-2 py-1.5 text-xs sm:text-sm border border-gray-300 rounded-md bg-white cursor-pointer"
+      [value]=""
+>
+      <option value="">Без группы</option>
+      @for (group of studentsGroups(); track group.id) {
+      <option [value]="group.id">{{ group.name }}</option>
+      }
+</select>
+
+<button
+      type="button"
+      class="px-2 sm:px-3 py-1.5 sm:py-2 text-xs cursor-pointer sm:text-sm font-medium border border-gray-300 rounded-md bg-white hover:bg-gray-50"
+      (click)="moveToGroup($event)"
+>
+      Переместить
+</button>
 </div>
+
+</DataTable>
+
 
 <DialogRoot
   dialogId="group-dialog"

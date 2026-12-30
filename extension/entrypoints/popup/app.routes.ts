@@ -30,6 +30,12 @@ export const routes: Routes = [
                   data: { role: 'mentor' },
                   loadComponent: () => import('./pages/Mentor/MentorPage/mentorPage.component').then(m => m.MentorPage),
 
+                },
+                {
+                  path: 'student_profile/:id', 
+                  canActivate: [AuthGuard],
+                  data: { role: 'mentor' },
+                  loadComponent: () => import('./pages/Mentor/StudentProfilePage/studentProfilePage.component').then(m => m.StudentProfilePage),
                 }
   ]},
   { 

@@ -8,13 +8,10 @@ import { FullScreenService } from './services/fullScreen/fullscreen.provider';
     imports: [RouterOutlet],
     host: { class: 'block p-4',  '[class.popup]':' !fullScreenService.isFullScreen()' },
     template: `                                                                         
-     
-         
-      <router-outlet></router-outlet>                 
+                <router-outlet></router-outlet>   
+                <error-page></error-page>
     `,
 })
 export class App {
-   fullScreenService = inject(FullScreenService)
-
-
+   fullScreenService = inject(FullScreenService);
  }  

@@ -1,0 +1,23 @@
+
+  <AlertDialog [isOpen]="showDialog()"
+                   (openChange)="close()">
+            
+          <AlertDialogHeader>
+              <AlertDialogTitle>
+                  Ошибка.
+              </AlertDialogTitle>
+            
+              <AlertDialogDescription>
+                  {{ err_msg() }}
+              </AlertDialogDescription>
+          </AlertDialogHeader>
+          
+          <AlertDialogFooter>
+              <Button type="submit" variant="plain"  
+                    [customClasses]="btn_class"
+                    (buttonClick)="close()"
+                    >
+              закрыть</Button>
+
+          </AlertDialogFooter>
+      </AlertDialog>  

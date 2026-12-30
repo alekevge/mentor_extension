@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import PocketBase, { RecordAuthResponse, RecordModel } from 'pocketbase';
-import { Auth, NewUser, StudentGroup } from './auth.interface';
+import { Auth, NewUser, StudentGroup, User } from './auth.interface';
 import { POCKET_BASE_URL } from '../../../general/consts';
 
 
@@ -22,6 +22,10 @@ export class PocketBaseService {
     return this.pb.collection('users').getFullList({filter: "isMentor = false"});
   }
 
+  async getStudent(id: string){
+      return this.pb.collection('users').getOne<User>(id)
+  }
+
   async createUser(user: NewUser){
 
     return this.pb.collection('users').create({ ...user, passwordConfirm: user.password});
@@ -34,4 +38,14 @@ export class PocketBaseService {
   async getStudentGroups(){
     return this.pb.collection('Students_Group').getFullList();
   }
+
+  async setStudentsGroup( {ids, group} : {ids: string[], group:string}){
+    const url = '/api/users/set-group';
+    return this.pb.send(url,{ 
+      method: 'POST',
+      body: {ids, group}
+    })
+  }
+
+
 }

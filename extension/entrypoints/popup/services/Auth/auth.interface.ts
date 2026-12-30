@@ -1,4 +1,6 @@
-export interface User{
+import { RecordModel } from "pocketbase";
+
+export interface User extends RecordModel{
     name: string;
     surname: string;
     isMentor: boolean;

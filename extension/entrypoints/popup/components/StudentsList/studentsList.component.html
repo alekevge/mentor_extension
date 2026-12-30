@@ -64,7 +64,8 @@
 <div table-toolbar class="flex flex-wrap items-center gap-2">
 <select
       class="px-2 py-1.5 text-xs sm:text-sm border border-gray-300 rounded-md bg-white cursor-pointer"
-      [value]=""
+
+      (change)="selectTargetGroup($event.target.value)"
 >
       <option value="">Без группы</option>
       @for (group of studentsGroups(); track group.id) {
@@ -75,7 +76,7 @@
 <button
       type="button"
       class="px-2 sm:px-3 py-1.5 sm:py-2 text-xs cursor-pointer sm:text-sm font-medium border border-gray-300 rounded-md bg-white hover:bg-gray-50"
-      (click)="moveToGroup($event)"
+      (click)="moveToGroup()"
 >
       Переместить
 </button>
@@ -92,15 +93,15 @@
 <DialogContent dialogId="group-dialog"
 >
       <DialogHeader>
-            <DialogTitle>Новая группа</DialogTitle>
-             <Button
+            <DialogTitle>Новая группа              <Button
             type="button"
             variant="plain"
             [customClasses]="btn_class"
             (buttonClick)="dialogService.close('group-dialog')"
             >
             X
-            </Button>
+            </Button></DialogTitle>
+
       </DialogHeader>
 <!--       <DialogClose
             dialogId="group-dialog"
